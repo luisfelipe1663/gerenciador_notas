@@ -19,7 +19,7 @@ class NotaStorageService {
 
 // Future<List<Nota>> indica que no futuro vira uma lista
 // async permite que use await durante a leitura do dispositivo
-  Future<List<Nota>> listarNota() async {
+  Future<List<Nota>> listarNotas() async {
 
     // permite o texto ou null
     final String? texto = await _perfs.getString(chaveNota);
@@ -79,7 +79,7 @@ Future<void> salvarLista (List<Nota>notas) async {
 //Acrescenta uma nova nota sem apagar os registro anteriores
 Future<void>adicionarNota(Nota novaNota) async{
   //Primeiro recuperou tudo que estava salvo
-  final List<Nota> notas = await listarNota();
+  final List<Nota> notas = await listarNotas();
   notas.add(novaNota);//insere a nova nota no fim da lista
   await salvarLista(notas);//grava a lista inteira novamente
 }
