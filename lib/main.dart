@@ -5,7 +5,7 @@ import 'package:gerenciador_de_notas/screen/splash_screen.dart';
 import 'package:provider/provider.dart';
 // import 'package:gerenciador_de_notas/screen/nota_form_screen.dart';
 
-//Main é o ponto de entrada do app
+//Main é o ponto de entrada do ap
 void main (){
   //runApp coloca o primeiro widget na tela
   runApp(

@@ -84,4 +84,30 @@ Future<void>adicionarNota(Nota novaNota) async{
   await salvarLista(notas);//grava a lista inteira novamente
 }
 
+//UPDATE: recebe a nota com o mesmoid e os novos texto
+Future<void> atualizarNota(Nota notaAtualizada) async{
+   final notas = await listarNotas(); //recupera ps registros
+
+   //indexWhere procura a posisção cujo o id corresponde ao informado
+   final indice = notas.indexWhere(
+    (nota) => nota.id == notaAtualizada.id, 
+   );
+
+   if(indice == -1){
+    //StateErro informa que não é possivel editar nota inexistente
+    throw StateError('Nota nao encontrada');
+   }
+
+//Substitui apenas a nota localizada, mantendo as demais 
+   notas[indice] = notaAtualizada;
+   await salvarLista(notas);// grava a alteração no dispositivo
+} 
+//Delete: remover um registro usando um identificador unico
+Future<void> excluirNota(String id) async{
+  final notas = await listarNotas();
+
+  //removeWhere exclui itens que atendem à condição informada
+  notas.removeWhere((nota) => nota.id == id);
+  await salvarLista(notas);
+}
 }

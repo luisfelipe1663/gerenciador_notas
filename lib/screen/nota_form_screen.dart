@@ -6,7 +6,8 @@ import 'package:gerenciador_de_notas/widgets/custom_text_field.dart';
 import 'package:provider/provider.dart';
 
 class NotaFormScreen extends StatefulWidget {
-  const NotaFormScreen({super.key});
+  final nota? nota;
+  const NotaFormScreen({super.key, this.nota});
 
   @override
   State<NotaFormScreen> createState() => _NotaFormScreenState();
@@ -15,9 +16,15 @@ class NotaFormScreen extends StatefulWidget {
 class _NotaFormScreenState extends State<NotaFormScreen> {
   final _tituloController = TextEditingController();
   final _conteudoController = TextEditingController();
-  final _storage = NotaStorageService();
   bool _salvando = false;
 
+
+@override 
+void initState(){
+  super.initState();
+  _tituloController.text = widget.nota?.titulo ?? '';
+  _conteudoController.text = widget.nota?.conteudo ?? '';
+}
   Future<void> _salvar() async {
     final titulo = _tituloController.text.trim();
     final conteudo = _conteudoController.text.trim();
@@ -30,17 +37,31 @@ class _NotaFormScreenState extends State<NotaFormScreen> {
     }
 
     setState(() => _salvando = true);
-    final nota = Nota(
+
+    final provider = context.read<NotasProviders>();
+
+    
+
+    try {
+  if(widget.nota == null){
+final novaNota = Nota(
       id: DateTime.now().microsecondsSinceEpoch.toString(), //id personalizado
       titulo: titulo, //titulo da anotação
       conteudo: conteudo, //conteudo da anotação
     );
+    await provider.adicionarNota(novaNota);
+    //Update: mantem o id original e substitui os texto
+  }else{
+    final notaEditada =  Nota(
+      id: widget.nota!.id,
+      titulo: titulo,
+     conteudo: conteudo
+     );
+     await provider.atualizarNota(notaEditada);
+  }
 
-    try {
-      await context.read<NotasProviders>().adicionarNota(nota);  //aguarda e grava
-      if (!mounted) return;
-      // pop, fecha o cadastro e devolve o true para home
-      Navigator.pop(context, true);
+  if(!mounted) return;
+  Navigator.pop(context); //volta á home após salvar
     } catch (erro) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -59,9 +80,13 @@ void dispose(){
 }
   @override
   Widget build(BuildContext context) {
+
+    final editando = widget.nota != null;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cadastrar Nota'),
+        title:Text(
+          editando ? 'editar nota' :'Cadastrar Nota'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
