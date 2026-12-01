@@ -6,7 +6,7 @@ import 'package:gerenciador_de_notas/widgets/custom_text_field.dart';
 import 'package:provider/provider.dart';
 
 class NotaFormScreen extends StatefulWidget {
-  final nota? nota;
+  final Nota? nota;
   const NotaFormScreen({super.key, this.nota});
 
   @override
