@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gerenciador_de_notas/providers/nota_providers.dart';
 import 'package:gerenciador_de_notas/screen/nota_form_screen.dart';
 import 'package:gerenciador_de_notas/service/nota_storage_service.dart';
@@ -31,6 +32,49 @@ void _abrirCadastro() async{
   );
 }
 
+
+void _abrirFormulario({Nota? nota})async {
+  Navigator.push(context,
+  MaterialPageRoute(builder: (context) => NotaFormScreen(nota: nota)
+  )
+  );
+}
+
+Future<void> _confirmarExclusao(Nota nota) async{
+  final bool? confirmou = await showDialog(
+    context: context,
+     builder: (context) => AlertDialog(
+      title: const Text('Excluir nota?'),
+      content: Text('Deseja excluir "${nota.titulo}"?'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context,false),
+         child: const Text('Cancelar')
+         ),
+
+         TextButton(onPressed: () => Navigator.pop(context, true),
+          child: const Text('Excluit'),
+          ),
+      ],
+     )
+     );
+
+     if(!mounted || confirmou != true) return;
+
+     final provider = context.read<NotasProviders>();
+
+     try{
+      await provider.excluirNota(nota.id);
+      if(!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Nota eccluidaa')),
+      );
+     }catch(e){
+    if(!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao excluir nota')),
+      );
+     }
+}
   @override
 
  
@@ -72,13 +116,36 @@ void _abrirCadastro() async{
               title: Text(nota.titulo),
               subtitle: Text(nota.conteudo),
               leading: const Icon(Icons.description_outlined),
+
+              trailing: Row(
+                 mainAxisSize:MainAxisSize.min,
+                 children: [
+                  
+                 IconButton(
+                  tooltip: 'Editar nota',
+                  onPressed: (){
+                    _abrirFormulario(nota:nota);
+                 },
+                  icon: const Icon(Icons.edit_outlined)
+                  ),
+
+                  IconButton(
+                  tooltip: 'Excluir nota',
+                  onPressed: (){
+                    _confirmarExclusao(nota);
+                 },
+                  icon: const Icon(Icons.delete_outlined)
+                  )
+                ],
+                ),
             ),
           );
         }
     ),
 
-    floatingActionButton: FloatingActionButton(onPressed: _abrirCadastro,
-    tooltip: 'Cadastrar Nota',
+    floatingActionButton: FloatingActionButton(
+      onPressed: _abrirFormulario,
+     tooltip: 'Cadastrar Nota',
     child: const Icon(Icons.add),
     ),
     );
